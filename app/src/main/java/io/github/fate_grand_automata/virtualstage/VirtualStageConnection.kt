@@ -1,6 +1,8 @@
 package io.github.fate_grand_automata.virtualstage
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.util.KnownException
@@ -166,6 +168,7 @@ class VirtualStageConnection @Inject constructor(@param:ApplicationContext priva
     }
 
     private fun readEndpoint(): Endpoint? {
+        readEndpointFromProvider()?.let { return it }
         ensureEndpointFileExists()
         if (!endpointFile.exists() || !endpointFile.isFile) return null
         return try {
@@ -180,6 +183,39 @@ class VirtualStageConnection @Inject constructor(@param:ApplicationContext priva
             Timber.w(e, "Could not parse VirtualStage endpoint file")
             null
         }
+    }
+
+    private fun readEndpointFromProvider(): Endpoint? {
+        val candidates = linkedSetOf<String>()
+        runCatching {
+            val intent = Intent(BRIDGE_DISCOVERY_ACTION)
+            val matches = context.packageManager.queryBroadcastReceivers(intent, 0)
+            for (info in matches) {
+                val pkg = info.activityInfo?.packageName
+                if (!pkg.isNullOrBlank()) {
+                    candidates.add(pkg)
+                }
+            }
+        }.onFailure { e ->
+            Timber.d(e, "VirtualStage bridge discovery query failed")
+        }
+        candidates.add(DEFAULT_VIRTUALSTAGE_PACKAGE)
+
+        for (pkg in candidates) {
+            val uri = Uri.parse("content://$pkg.$BRIDGE_AUTHORITY_SUFFIX")
+            val bundle = runCatching {
+                context.contentResolver.call(uri, PROVIDER_METHOD_GET_ENDPOINT, null, null)
+            }.onFailure { e ->
+                Timber.d(e, "VirtualStage provider query failed for $pkg")
+            }.getOrNull() ?: continue
+
+            val port = bundle.getInt(KEY_PORT, -1)
+            val token = bundle.getString(KEY_TOKEN, "").trim()
+            if (port in 1..65535 && token.length >= 32) {
+                return Endpoint(port, token)
+            }
+        }
+        return null
     }
 
     private fun readAsciiLine(input: InputStream): String? {
@@ -258,5 +294,11 @@ class VirtualStageConnection @Inject constructor(@param:ApplicationContext priva
         const val LOOPBACK_HOST = "127.0.0.1"
         const val AUTH_OK = "OK"
         const val ENDPOINT_FILE_NAME = ".daemon_endpoint.json"
+        const val BRIDGE_DISCOVERY_ACTION = "io.github.fate_grand_automata.ACTION_STAGE_BRIDGE"
+        const val DEFAULT_VIRTUALSTAGE_PACKAGE = "io.github.linoleic.virtualstage"
+        const val BRIDGE_AUTHORITY_SUFFIX = "fga_bridge"
+        const val PROVIDER_METHOD_GET_ENDPOINT = "get_endpoint"
+        const val KEY_PORT = "port"
+        const val KEY_TOKEN = "token"
     }
 }

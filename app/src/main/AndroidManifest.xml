@@ -10,6 +10,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <queries>
+        <package android:name="io.github.linoleic.virtualstage" />
+        <intent>
+            <action android:name="io.github.fate_grand_automata.ACTION_STAGE_BRIDGE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".util.AutomataApplication"
         android:allowBackup="true"
