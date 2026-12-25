@@ -73,6 +73,10 @@ class CutoutManager @Inject constructor(private val display: DisplayHelper, priv
     fun getCutoutAppliedRegion(): Region {
         val (w, h) = getScreenSize()
 
+        if (prefsCore.useVirtualStage.get()) {
+            return Region(0, 0, w, h)
+        }
+
         return when (prefsCore.gameAreaMode.get()) {
             GameAreaMode.Default -> Region(0, 0, w, h)
 

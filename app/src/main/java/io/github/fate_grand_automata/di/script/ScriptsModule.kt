@@ -15,6 +15,7 @@ import io.github.fate_grand_automata.scripts.locations.ScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.modules.RealSupportScreen
 import io.github.fate_grand_automata.scripts.modules.SupportScreen
 import io.github.fate_grand_automata.shizuku.ShizukuGestures
+import io.github.fate_grand_automata.virtualstage.VirtualStageGestures
 import io.github.lib_automata.GameAreaManager
 import io.github.lib_automata.GestureService
 import io.github.lib_automata.OcrService
@@ -39,7 +40,12 @@ abstract class ScriptsModule {
             prefsCore: PrefsCore,
             accessibilityGestures: Provider<AccessibilityGestures>,
             shizukuGestures: Provider<ShizukuGestures>,
-        ): GestureService = if (prefsCore.useShizuku.get()) shizukuGestures.get() else accessibilityGestures.get()
+            virtualStageGestures: Provider<VirtualStageGestures>,
+        ): GestureService = when {
+            prefsCore.useVirtualStage.get() -> virtualStageGestures.get()
+            prefsCore.useShizuku.get() -> shizukuGestures.get()
+            else -> accessibilityGestures.get()
+        }
     }
 
     @ScriptScope

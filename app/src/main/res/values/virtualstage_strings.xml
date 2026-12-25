@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p_use_virtual_stage">"Use VirtualStage (Background)"</string>
+    <string name="p_use_virtual_stage_summary">"Capture and tap FGO directly on VirtualStage's isolated virtual display, without Accessibility, Shizuku or screen capture. Allows background and screen-off farming. Toggle service after changing this."</string>
+    <string name="error_virtual_stage_unavailable">"Could not connect to VirtualStage daemon.
+
+Make sure VirtualStage is running (Root + LSPosed Full Mode) and restart the VirtualStage service, then try again."</string>
+    <string name="error_virtual_stage_no_fgo">"FGO is not currently staged in VirtualStage.
+
+Open VirtualStage and stage FGO onto a virtual display first, then press Play again."</string>
+</resources>

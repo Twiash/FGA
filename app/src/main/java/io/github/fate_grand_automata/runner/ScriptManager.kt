@@ -47,6 +47,7 @@ import io.github.fate_grand_automata.util.displayMessage
 import io.github.fate_grand_automata.util.messageAndStackTrace
 import io.github.fate_grand_automata.util.set
 import io.github.fate_grand_automata.util.showOverlayDialog
+import io.github.fate_grand_automata.virtualstage.VirtualStageConnection
 import io.github.lib_automata.EntryPoint
 import io.github.lib_automata.ScreenshotService
 import io.github.lib_automata.ScriptAbortException
@@ -77,6 +78,7 @@ class ScriptManager @Inject constructor(
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
     private val launcherResponseHandler: ScriptLauncherResponseHandler,
     private val shizukuConnection: ShizukuConnection,
+    private val virtualStageConnection: VirtualStageConnection,
 ) {
     var scriptState: ScriptState = ScriptState.Stopped
         private set
@@ -412,6 +414,18 @@ class ScriptManager @Inject constructor(
      * right now; the accessibility service remembers the last FGO app it saw.
      */
     private suspend fun detectFgoServer(): GameServer? {
+        if (prefsCore.useVirtualStage.get()) {
+            val task = withContext(Dispatchers.IO) {
+                try {
+                    virtualStageConnection.findFgoTask()
+                } catch (e: KnownException) {
+                    Timber.e(e, "Failed to find staged FGO task in VirtualStage")
+                    null
+                }
+            }
+            return task?.packageName?.let { GameServers.fromPackageName(it) }
+        }
+
         if (!prefsCore.useShizuku.get()) {
             return TapperService.instance?.detectedFgoServer
         }
@@ -468,6 +482,21 @@ class ScriptManager @Inject constructor(
         screenshotService: ScreenshotService,
         componentBuilder: ScriptComponentBuilder,
     ): StartFailure? {
+        if (prefsCore.useVirtualStage.get()) {
+            try {
+                withContext(Dispatchers.IO) {
+                    virtualStageConnection.requireFgoTask()
+                }
+            } catch (e: KnownException) {
+                Timber.w(e, "VirtualStage task not ready")
+                uiStateHolder.isPlayButtonEnabled = true
+                return StartFailure(
+                    context.getString(R.string.p_use_virtual_stage),
+                    e.displayMessage(context),
+                )
+            }
+        }
+
         if (!updateGameServer()) {
             Timber.w("Game Server: auto-detect found no FGO app, not starting")
 

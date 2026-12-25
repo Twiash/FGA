@@ -207,6 +207,7 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     val overlayServiceStarted by ScriptRunnerService.serviceStarted
     val accessibilityServiceStarted by TapperService.serviceStarted
     val useShizuku by vm.prefsCore.useShizuku.remember()
+    val useVirtualStage by vm.prefsCore.useVirtualStage.remember()
 
     // Only the steps that still need doing
     val setupSteps = buildList {
@@ -232,7 +233,7 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
             )
         }
 
-        if (useShizuku && !setup.shizukuReady) {
+        if (!useVirtualStage && useShizuku && !setup.shizukuReady) {
             add(
                 SetupStep(
                     title = stringResource(R.string.setup_shizuku),
@@ -248,7 +249,7 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
             )
         }
 
-        if (!useShizuku && !accessibilityServiceStarted) {
+        if (!useVirtualStage && !useShizuku && !accessibilityServiceStarted) {
             add(
                 SetupStep(
                     title = stringResource(R.string.setup_accessibility),
@@ -301,7 +302,9 @@ private fun toggleOverlayService(
         return
     }
 
-    if (vm.prefsCore.useShizuku.get()) {
+    if (vm.prefsCore.useVirtualStage.get()) {
+        // VirtualStage mode needs neither Accessibility nor Shizuku
+    } else if (vm.prefsCore.useShizuku.get()) {
         // Only starting needs Shizuku; a running service must stay stoppable after Shizuku died
         if (!ScriptRunnerService.serviceStarted.value && !isShizukuReady()) {
             if (Shizuku.pingBinder()) {

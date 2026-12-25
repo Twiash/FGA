@@ -38,6 +38,7 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val useRootForScreenshots = maker.bool("use_root_screenshot")
     val useShizuku = maker.bool("use_shizuku")
+    val useVirtualStage = maker.bool("use_virtual_stage")
     val recordScreen = maker.bool("record_screen")
     val screenshotDrops = maker.bool("screenshot_drops")
     val screenshotDropsUnmodified = maker.bool("screenshot_drops_unmodified")

@@ -27,6 +27,8 @@ class KnownException(val reason: Reason) : Exception("${reason::class.simpleName
         object ScreenCaptureStopped : Reason(R.string.error_screen_capture_stopped)
         object ShizukuNotRunning : Reason(R.string.error_shizuku_not_running)
         object ShizukuConnectionLost : Reason(R.string.error_shizuku_connection_lost)
+        object VirtualStageUnavailable : Reason(R.string.error_virtual_stage_unavailable)
+        object VirtualStageNoFgo : Reason(R.string.error_virtual_stage_no_fgo)
 
         fun msg(context: Context): String = context.getString(resId, *args)
     }

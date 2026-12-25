@@ -21,6 +21,8 @@ import io.github.fate_grand_automata.shizuku.ShizukuScreenshotService
 import io.github.fate_grand_automata.util.DisplayHelper
 import io.github.fate_grand_automata.util.StorageProvider
 import io.github.fate_grand_automata.util.makeLandscape
+import io.github.fate_grand_automata.virtualstage.VirtualStageConnection
+import io.github.fate_grand_automata.virtualstage.VirtualStageScreenshotService
 import io.github.lib_automata.ColorManager
 import io.github.lib_automata.Location
 import io.github.lib_automata.PlatformImpl
@@ -42,6 +44,7 @@ class ScreenshotServiceHolder @Inject constructor(
     private val mediaProjectionManager: MediaProjectionManager,
     private val platformImpl: PlatformImpl,
     private val shizukuConnection: ShizukuConnection,
+    private val virtualStageConnection: VirtualStageConnection,
 ) : AutoCloseable {
     var screenshotService: ScreenshotService? = null
         private set
@@ -61,6 +64,11 @@ class ScreenshotServiceHolder @Inject constructor(
 
         screenshotService = try {
             when {
+                prefs.useVirtualStage -> VirtualStageScreenshotService(
+                    virtualStageConnection,
+                    colorManager,
+                )
+
                 prefs.useShizuku -> ShizukuScreenshotService(
                     context,
                     storageProvider,

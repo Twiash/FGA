@@ -73,8 +73,11 @@ fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Uni
     item {
         val rootForScreenshots by prefs.useRootForScreenshots.remember()
         val useShizuku by prefs.useShizuku.remember()
+        val useVirtualStage by prefs.useVirtualStage.remember()
 
         val enabled = when {
+            useVirtualStage -> false
+
             useShizuku -> true
 
             rootForScreenshots -> false
@@ -99,6 +102,14 @@ fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Uni
 
     item {
         UseShizuku(prefs.useShizuku)
+    }
+
+    item {
+        prefs.useVirtualStage.SwitchPreference(
+            title = stringResource(R.string.p_use_virtual_stage),
+            summary = stringResource(R.string.p_use_virtual_stage_summary),
+            icon = icon(R.drawable.ic_key),
+        )
     }
 
     item {

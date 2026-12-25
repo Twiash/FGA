@@ -77,6 +77,11 @@ class ScriptRunnerServiceController @Inject constructor(
         screenOffReceiver.register(service) {
             Timber.v("SCREEN OFF")
 
+            if (prefs.useVirtualStage) {
+                Timber.v("Ignoring SCREEN OFF in VirtualStage mode")
+                return@register
+            }
+
             scriptManager.pause(ScriptManager.PauseAction.Pause).let { success ->
                 if (success) {
                     val title = context.getString(R.string.script_paused)
@@ -123,6 +128,10 @@ class ScriptRunnerServiceController @Inject constructor(
     }
 
     private fun shouldDisplayPlayButton(): Boolean {
+        if (prefs.useVirtualStage) {
+            return true
+        }
+
         val isLandscape = displayHelper.metrics.let { it.widthPixels >= it.heightPixels }
 
         Timber.v(if (isLandscape) "LANDSCAPE" else "PORTRAIT")

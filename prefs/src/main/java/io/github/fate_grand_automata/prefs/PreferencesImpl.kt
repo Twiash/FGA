@@ -75,6 +75,7 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val useRootForScreenshots by prefs.useRootForScreenshots
     override val useShizuku by prefs.useShizuku
+    override val useVirtualStage by prefs.useVirtualStage
 
     override val recordScreen by prefs.recordScreen
 

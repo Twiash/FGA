@@ -19,6 +19,7 @@ interface IPreferences {
 
     val useRootForScreenshots: Boolean
     val useShizuku: Boolean
+    val useVirtualStage: Boolean
     val recordScreen: Boolean
     val skillDelay: Duration
     val screenshotDrops: Boolean
@@ -69,4 +70,4 @@ interface IPreferences {
     fun resetCompletedRuns()
 }
 
-val IPreferences.wantsMediaProjectionToken get() = !useRootForScreenshots && !useShizuku
+val IPreferences.wantsMediaProjectionToken get() = !useRootForScreenshots && !useShizuku && !useVirtualStage
